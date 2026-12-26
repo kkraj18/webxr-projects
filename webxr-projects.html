@@ -1,0 +1,489 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karthikeyan — XR Lab | Interactive 3D &amp; WebXR Showroom</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          obsidian: '#09090b',
+          'on-obsidian': '#ffffff',
+          surface: '#09090b',
+          'on-surface': '#ffffff',
+          'surface-card': '#111114',
+          'on-surface-card': '#ffffff',
+          'surface-elevated': '#18181b',
+          'on-surface-elevated': '#f4f4f5',
+          'on-surface-muted': '#a1a1aa',
+          'border-subtle': '#27272a',
+          primary: '#22d3ee',
+          'on-primary': '#001f25',
+          'primary-tint': '#0c2930',
+          'on-primary-tint': '#22d3ee',
+          secondary: '#a78bfa',
+          'on-secondary': '#21005e',
+          'secondary-tint': '#1e1736',
+          'on-secondary-tint': '#a78bfa',
+          'neutral-tint': '#18181b',
+          'on-neutral-tint': '#d4d4d8',
+        },
+        fontFamily: {
+          display: ['"Albert Sans"', 'sans-serif'],
+          headline: ['"Albert Sans"', 'sans-serif'],
+          title: ['"Albert Sans"', 'sans-serif'],
+          body: ['"Commissioner"', 'sans-serif'],
+          label: ['"Albert Sans"', 'sans-serif'],
+          mono: ['"Source Code Pro"', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+
+<style id="xr-fallback-css">
+  body { margin: 0; background: #09090b; color: #ffffff; font-family: "Commissioner", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid #27272a; background: rgba(9,9,11,0.9); backdrop-filter: blur(12px); }
+  main, header > div { max-width: 80rem; margin: 0 auto; padding: 1rem 1.5rem; }
+  #project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .project-card { background: #111114; border: 1px solid #27272a; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .filter-pill { border: 1px solid #27272a; background: #111114; color: #a1a1aa; border-radius: 9999px; padding: 0.5rem 1rem; cursor: pointer; }
+  .filter-pill[aria-pressed="true"] { border-color: #22d3ee; background: #0c2930; color: #22d3ee; }
+</style>
+
+<style id="xr-layout-fix">
+  /* Header & nav spacing */
+  header > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; }
+  header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+
+  /* Hero & stack pills */
+  #top > section:first-child { padding: 48px 24px 32px; }
+  #stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  #stack > span { padding: 6px 14px; border-radius: 9999px; }
+
+  /* Filter bar & grid */
+  #projects { padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 24px; }
+  [role="toolbar"] { display: flex; flex-wrap: wrap; gap: 10px; }
+  .filter-pill { padding: 8px 16px; border-radius: 9999px; cursor: pointer; }
+
+  #project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .project-card {
+    background: #111114;
+    border: 1px solid #27272a;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 180ms ease-out, border-color 180ms ease-out;
+  }
+  .project-card:hover { transform: translateY(-3px); border-color: #22d3ee; }
+  .project-card > .aspect-video {
+    position: relative;
+    min-height: 170px;
+    background: radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.14), transparent 55%), #16161a;
+    border-bottom: 1px solid #27272a;
+  }
+  .project-card > div:last-child { padding: 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .project-card > div:last-child > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .project-card > div:last-child > div:first-child > span { padding: 4px 10px; border-radius: 9999px; white-space: nowrap; }
+
+/* Header button padding */
+  header nav a:last-child {
+    padding: 8px 16px;
+    border-radius: 9999px;
+    gap: 6px;
+  }
+
+  /* About / Footer strip spacing */
+  #about {
+    padding: 0 24px 56px;
+  }
+  #about > div {
+    padding: 24px 28px;
+    border-radius: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  #about > div > a {
+    padding: 10px 18px;
+    border-radius: 9999px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+/* Modal header spacing & buttons */
+  #xr-modal > div > div:first-child {
+    padding: 14px 20px;
+    gap: 16px;
+  }
+  #xr-modal > div > div:first-child > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #xr-modal-external {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    border: 1px solid #27272a;
+    background: #111114;
+    white-space: nowrap;
+  }
+  #xr-modal-external:hover {
+    border-color: #22d3ee;
+    color: #22d3ee;
+  }
+  #xr-modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid #27272a;
+    background: #111114;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #xr-modal-close:hover {
+    border-color: #22d3ee;
+    color: #ffffff;
+  }
+
+</style>
+</head>
+<body class="bg-obsidian text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col bg-obsidian text-on-surface">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-40 border-b border-border-subtle bg-obsidian/85 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <a href="#top" class="font-headline text-title-md text-on-surface tracking-tight hover:text-primary transition-colors duration-state-change ease-state-change">
+          <span>Karthikeyan — XR Lab</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-gutter-md md:gap-gutter-lg">
+          <a href="#projects" class="font-label text-label-md text-primary transition-colors duration-state-change ease-state-change">Projects</a>
+          <a href="#stack" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">Stack</a>
+          <a href="#about" class="font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">About</a>
+          <a href="https://kkr.genaistudio.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded-full border border-border-subtle bg-surface-card/80 backdrop-blur-md px-gutter-md py-gutter-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors duration-state-change ease-state-change">
+            <span>Back to Portfolio</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Compact Hero Banner -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pt-section pb-gutter-xl border-b border-border-subtle">
+        <div class="max-w-3xl flex flex-col gap-gutter-md">
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Interactive 3D &amp; WebXR Showroom
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-muted text-pretty max-w-prose">
+            Real-time browser-based product commercials, anatomical simulations, and custom GLSL shaders built with Three.js, Vite, and WebXR.
+          </p>
+          <div id="stack" class="pt-gutter-xs flex flex-wrap items-center gap-gutter-sm">
+            <span class="rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-neutral-tint">Three.js</span>
+            <span class="rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-neutral-tint">WebXR</span>
+            <span class="rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-neutral-tint">GLSL Shaders</span>
+            <span class="rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-mono text-mono-sm text-on-neutral-tint">Vite</span>
+            <span class="rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-mono text-mono-sm text-primary">20+ Yrs Experience</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Filter Bar & Project Grid -->
+      <section id="projects" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-section flex flex-col gap-gutter-xl">
+        <!-- Category Filter Bar -->
+        <div role="toolbar" aria-label="Filter XR projects by category" class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-pill inline-flex items-center justify-center rounded-full border border-primary bg-primary-tint px-gutter-md py-gutter-sm font-label text-label-md text-on-primary-tint transition-colors duration-state-change ease-state-change">
+            <span>All (7)</span>
+          </button>
+          <button type="button" data-filter="WebXR &amp; AR" aria-pressed="false" class="filter-pill inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted hover:border-primary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span>WebXR &amp; AR</span>
+          </button>
+          <button type="button" data-filter="VR Experiences" aria-pressed="false" class="filter-pill inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted hover:border-primary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span>VR Experiences</span>
+          </button>
+          <button type="button" data-filter="Shaders &amp; VFX" aria-pressed="false" class="filter-pill inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted hover:border-primary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span>Shaders &amp; VFX</span>
+          </button>
+          <button type="button" data-filter="3D Configurators" aria-pressed="false" class="filter-pill inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-muted hover:border-primary hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span>3D Configurators</span>
+          </button>
+        </div>
+
+        <!-- Project Grid (3 cols desktop, 2 tablet, 1 mobile) -->
+        <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- Project 0: No. 07 Obsidian (VR) -->
+          <article data-project-index="0" data-category="VR Experiences" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-secondary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>VR Commercial</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">No. 07 Obsidian</h2>
+                <span class="rounded-full bg-secondary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-secondary-tint">VR Experiences</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Interactive luxury fragrance commercial with mist spray, liquid slosh, Director Mode, and spatial audio.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 1: Smartphone Showroom -->
+          <article data-project-index="1" data-category="WebXR &amp; AR" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-primary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>WebXR / AR</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Smartphone Showroom</h2>
+                <span class="rounded-full bg-primary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-primary-tint">WebXR &amp; AR</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Real-time hardware showcase with AR placement, rotation controls, and exploded assembly views.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 2: AURA Speaker VR -->
+          <article data-project-index="2" data-category="VR Experiences" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-secondary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>VR Audio</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">AURA Speaker VR</h2>
+                <span class="rounded-full bg-secondary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-secondary-tint">VR Experiences</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Spatial speaker showroom featuring 3D VR controls, music playback, and laser hover glow.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 3: Interior Configurator -->
+          <article data-project-index="3" data-category="3D Configurators" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-primary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>3D Configurator</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Interior Configurator</h2>
+                <span class="rounded-full bg-primary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-primary-tint">3D Configurators</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Skyline 3BHK living room configurator for flooring, wall palettes, fabrics, lighting moods, and WebXR AR.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 4: Heart Explorer -->
+          <article data-project-index="4" data-category="WebXR &amp; AR" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-primary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>WebXR Medical</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Heart Explorer</h2>
+                <span class="rounded-full bg-primary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-primary-tint">WebXR &amp; AR</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Interactive anatomical heart inspection with physiological states and live ECG readout.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 5: WebXR AR Portal -->
+          <article data-project-index="5" data-category="Shaders &amp; VFX" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-secondary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>AR Portal / VFX</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">WebXR AR Portal</h2>
+                <span class="rounded-full bg-secondary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-secondary-tint">Shaders &amp; VFX</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Interactive WebXR AR portal experience combining real-time shaders and spatial doorway transitions.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Project 6: Cinema Lens -->
+          <article data-project-index="6" data-category="3D Configurators" class="project-card rounded-lg border border-border-subtle bg-surface-card/90 backdrop-blur-md overflow-hidden flex flex-col h-full transition-colors duration-state-change ease-state-change hover:border-primary">
+            <div class="aspect-video w-full bg-surface-elevated border-b border-border-subtle flex items-center justify-center text-on-surface-muted font-mono text-mono-sm">
+              <span>3D Optics</span>
+            </div>
+            <div class="p-gutter-lg flex flex-col flex-1 gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface">Cinema Lens</h2>
+                <span class="rounded-full bg-primary-tint px-gutter-sm py-gutter-xs font-mono text-mono-sm text-on-primary-tint">3D Configurators</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-muted flex-1">
+                Interactive 3D cinema lens inspection with optical elements and detailed hardware visualization.
+              </p>
+              <span class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary pt-gutter-xs">
+                <span>Preview in Lab</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+              </span>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Compact About Strip -->
+      <section id="about" class="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl pb-section">
+        <div class="rounded-lg border border-border-subtle bg-surface-card/70 p-gutter-lg flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+          <div class="max-w-2xl">
+            <h2 class="font-headline text-headline-md text-on-surface">Karthikeyan</h2>
+            <p class="font-body text-body-md text-on-surface-muted mt-gutter-xs">
+              Creative Lead, multimedia producer, and XR specialist bridging cinema post-production, interactive e-learning, and real-time WebXR.
+            </p>
+          </div>
+          <a href="https://kkr.genaistudio.in" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded-full border border-primary bg-primary-tint px-gutter-md py-gutter-sm font-label text-label-md text-on-primary-tint hover:bg-primary hover:text-on-primary transition-colors shrink-0">
+            <span>Main Portfolio</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">north_east</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- In-Page XR Preview Modal -->
+    <div id="xr-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/90 backdrop-blur-xl p-gutter-md md:p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="xr-modal-title">
+      <div class="relative w-full max-w-6xl h-[85vh] flex flex-col rounded-xl border border-border-subtle bg-surface-card overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-border-subtle bg-surface-elevated/80">
+          <div class="min-w-0">
+            <h2 id="xr-modal-title" class="font-headline text-title-md text-on-surface truncate">Project Title</h2>
+            <p id="xr-modal-category" class="font-mono text-mono-sm text-primary">Category</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <a id="xr-modal-external" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs rounded-full border border-border-subtle bg-surface-card px-gutter-md py-gutter-xs font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">
+              <span>Fullscreen</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">open_in_new</span>
+            </a>
+            <button id="xr-modal-close" type="button" aria-label="Close preview" class="inline-flex items-center justify-center rounded-full border border-border-subtle bg-surface-card w-9 h-9 text-on-surface-muted hover:border-primary hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="relative flex-1 bg-obsidian">
+          <iframe id="xr-modal-iframe" src="" title="Live XR Preview" class="w-full h-full border-0" allow="xr-spatial-tracking; camera; microphone; gyroscope; accelerometer; fullscreen"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const PROJECTS = [
+        { title: 'No. 07 Obsidian', category: 'VR Experiences', url: 'https://kkraj18.github.io/luxury-fragrance-ad-v2-vr/' },
+        { title: 'Smartphone Showroom', category: 'WebXR & AR', url: 'https://kkraj18.github.io/smartphone/' },
+        { title: 'AURA Speaker VR', category: 'VR Experiences', url: 'https://kkraj18.github.io/aura-speaker-vr/' },
+        { title: 'Interior Configurator', category: '3D Configurators', url: 'https://kkraj18.github.io/interior-configurator/' },
+        { title: 'Heart Explorer', category: 'WebXR & AR', url: 'https://kkraj18.github.io/heart-explorer/' },
+        { title: 'WebXR AR Portal', category: 'Shaders & VFX', url: 'https://kkraj18.github.io/webxr-ar-portal/' },
+        { title: 'Cinema Lens', category: '3D Configurators', url: 'https://kkraj18.github.io/cinema-lens/' },
+      ];
+
+      const pills = document.querySelectorAll('.filter-pill');
+      const cards = document.querySelectorAll('.project-card');
+      const ACTIVE_CLASSES = ['border-primary', 'bg-primary-tint', 'text-on-primary-tint'];
+      const INACTIVE_CLASSES = ['border-border-subtle', 'bg-surface-card', 'text-on-surface-muted'];
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const filter = pill.dataset.filter;
+          pills.forEach((p) => {
+            const isActive = p === pill;
+            p.setAttribute('aria-pressed', String(isActive));
+            p.classList.remove(...(isActive ? INACTIVE_CLASSES : ACTIVE_CLASSES));
+            p.classList.add(...(isActive ? ACTIVE_CLASSES : INACTIVE_CLASSES));
+          });
+          cards.forEach((card) => {
+            card.hidden = !(filter === 'all' || card.dataset.category === filter);
+          });
+        });
+      });
+
+      const modal = document.getElementById('xr-modal');
+      const modalTitle = document.getElementById('xr-modal-title');
+      const modalCategory = document.getElementById('xr-modal-category');
+      const modalExternal = document.getElementById('xr-modal-external');
+      const modalIframe = document.getElementById('xr-modal-iframe');
+      const modalClose = document.getElementById('xr-modal-close');
+
+      function openModal(index) {
+        const project = PROJECTS[index];
+        if (!project || !project.url) return;
+        modalTitle.textContent = project.title;
+        modalCategory.textContent = project.category;
+        modalExternal.href = project.url;
+        modalIframe.src = project.url;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        modalIframe.src = '';
+        document.body.style.overflow = '';
+      }
+
+      cards.forEach((card) => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => openModal(Number(card.dataset.projectIndex)));
+      });
+
+      modalClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.hidden) closeModal();
+      });
+    })();
+  </script>
+</body></html>
